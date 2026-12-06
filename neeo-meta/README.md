@@ -7,7 +7,7 @@ particular installation** (no IP, device id, name or password). Written in Engli
 
 | Skill | What it does | Bundled tools |
 |---|---|---|
-| [`neeo-meta-driver`](neeo-meta-driver/SKILL.md) | Design, write, review and debug meta JSON drivers (types, buttons, labels, sliders, switches, images, directories, listeners, discovery, registration), companion services, and read meta / Mosquitto / Brain data | `check_driver.py` static checks · `simulate_guard.js` listener-guard simulation · two driver skeletons |
+| [`neeo-meta-driver`](neeo-meta-driver/SKILL.md) | Design, write, review and debug meta JSON drivers (types, buttons, labels, sliders, switches, images, directories, listeners, discovery, registration), companion services, and read meta / Mosquitto / Brain data | `new_driver.py` scaffold of a new driver · `check_driver.py` static checks · `simulate_guard.js` listener-guard simulation · two driver skeletons |
 
 ```
 neeo-meta-driver/
@@ -28,6 +28,7 @@ neeo-meta-driver/
     skeleton-static.json       one device at a fixed address, volume, status label, polling listener with guard
     skeleton-register-ip.json  the user types the device IP, validated by a call
   scripts/
+    new_driver.py              scaffold a new single-device driver (buttons, MQTT or polled state, labels, guard)
     check_driver.py            static checks (names, empty labels, types, guard, references, version bump)
     simulate_guard.js          simulates meta's logic and counts listener starts over sessions
 ```
@@ -45,6 +46,7 @@ Claude Code loads it automatically when a request is about NEEO or meta; it can 
 python3 neeo-meta-driver/scripts/check_driver.py MyDriver.json                      # exit code 1 on errors
 python3 neeo-meta-driver/scripts/check_driver.py MyDriver.json --previous Old.json  # also: version bump, removed components
 node neeo-meta-driver/scripts/simulate_guard.js MyDriver.json                       # listener guard simulation
+python3 neeo-meta-driver/scripts/new_driver.py --help                               # scaffold a new driver
 ```
 
 Requirements: Python 3 and Node.js, no extra package.

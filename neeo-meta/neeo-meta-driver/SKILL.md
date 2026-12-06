@@ -33,7 +33,14 @@ meta (`jac459/meta`) is a Node.js engine that reads JSON *device files* from its
 
 1. **Collect what you need** (ask at most 3 targeted questions at a time): exact device model; its control protocol or API (HTTP/REST, WebSocket, raw TCP, MQTT, IR only, Android TV...); fixed IP or not and a stable id (MAC); what must be controlled and what state must be shown; meta version and where meta runs (Pi with pm2, Docker...); whether an MQTT broker and Node-RED are available. Look for the device's official API documentation when it exists.
 2. **Choose the NEEO type** (`references/driver-anatomy.md`, section types and recognized buttons) and the **discovery pattern** (`references/discovery.md`): static single device, user-entered IP, mDNS, or hub.
-3. **Start from a skeleton** in `assets/`: `skeleton-static.json` (one device, fixed address) or `skeleton-register-ip.json` (the user types the IP). Reuse proven patterns from `references/patterns.md`.
+3. **Start from a scaffold or a skeleton.** For one device at a fixed address, generate the first version with `scripts/new_driver.py` (static discovery, stable `dynamicid`, version 1, and with `--mqtt-state` or `--poll` + `--label`: listener, guarded and sanitized label writes, `ListenerOn` guard on every button; it runs both checks itself):
+   ```bash
+   python3 scripts/new_driver.py --name "Living TV" --manufacturer Acme --type TV --id AcmeTV01 \
+     --ip 192.168.1.60 --mac AA:BB:CC:DD:EE:FF \
+     --button 'POWER ON=wol:$DeviceMAC' --button 'VOLUME UP=http-get:http://$DeviceIP/api/key?k=volup' \
+     --mqtt-state acme/tv/state --label 'STATUS=Status=status' -o Acme-TV.json
+   ```
+   Otherwise copy a skeleton from `assets/`: `skeleton-static.json` (one device, fixed address, volume slider) or `skeleton-register-ip.json` (the user types the IP). Reuse proven patterns from `references/patterns.md`. Only use button commands you know from the device's API: the scaffold writes them as given.
 4. **Decide where the logic lives.** Simple HTTP or WebSocket device: everything in the driver. Binary or stateful protocol (raw TCP, persistent sessions, pairing, bursty state): put a companion service in between, with fast HTTP commands and state pushed as a retained MQTT message (`references/companion-services.md`).
 5. **Check before delivering**:
    - `python3 -m json.tool driver.json` then `python3 scripts/check_driver.py driver.json` (names, empty label values, types, version, guard, polling...);
